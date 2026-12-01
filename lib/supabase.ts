@@ -8,6 +8,11 @@ export const storageBucket=()=>process.env.SUPABASE_STORAGE_BUCKET||'cms-assets'
 
 export function hasSupabaseConfig(){return Boolean(projectUrl()&&serviceKey())}
 
+export function requiresPersistentCmsStorage() {
+  return process.env.VERCEL === '1' || process.env.NETLIFY === 'true' ||
+    Boolean(process.env.SITE_ID && process.env.SITE_NAME && process.env.URL);
+}
+
 function config(){
  const url=projectUrl(),key=serviceKey();
  if(!url||!key)throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.');

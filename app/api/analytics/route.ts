@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (!request.headers.get('content-type')?.startsWith('application/json')) {
     return new Response(null, { status: 415 });
   }
-  if (process.env.VERCEL_ENV === 'preview') {
+  if (process.env.VERCEL_ENV === 'preview' || process.env.NEXT_PUBLIC_ROOMVIEW_PREVIEW === '1') {
     return new Response(null, { status: 204 });
   }
   if (Number(request.headers.get('content-length')) > 2048) {

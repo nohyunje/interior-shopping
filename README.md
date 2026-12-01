@@ -27,7 +27,16 @@ SUPABASE_STORAGE_BUCKET=cms-assets
 
 `SESSION_SECRET`은 충분히 긴 무작위 문자열을 사용해야 합니다. `.env.local`은 Git에 포함되지 않습니다.
 
-## Vercel 배포 준비
+## Netlify 무료 배포
+
+1. Netlify 팀의 Usage & billing에서 **Free**를 확인합니다. 유료 체험과 업그레이드 없이 배포합니다.
+2. GitHub 저장소를 가져옵니다. 검토 브랜치로 시범 운영하는 동안 배포 브랜치는 `codex/roomview-conversion-stats`를 선택합니다. 빌드 설정은 `netlify.toml`을 사용합니다.
+3. 기존 룸뷰 Supabase 프로젝트의 연결 정보와 관리자 환경 변수를 Netlify 프로젝트의 환경 변수에 등록합니다. `SUPABASE_STORAGE_BUCKET`은 기존 버킷이 기본값인 `cms-assets`와 다를 때 지정합니다. `NEXT_PUBLIC_SITE_URL`을 지정할 경우 새 운영 주소를 사용합니다.
+4. 기존 Supabase 프로젝트에서 전환 통계 마이그레이션을 적용한 뒤 배포합니다. 새 주소에서 기존 공개 콘텐츠와 이미지, 관리자 로그인, 구매 링크 클릭 및 전환 통계를 확인합니다.
+
+두 서비스 모두 무료 플랜이면 추가 구독 없이 운영할 수 있습니다. Netlify Free의 월간 한도와 Supabase Free의 전송량·저장량은 각각 집계됩니다.
+
+## 기존 Vercel 배포 설정
 
 1. Vercel에서 이 GitHub 저장소를 Import합니다.
 2. Framework Preset은 `Next.js`, Package Manager는 `pnpm`을 사용합니다.
@@ -46,7 +55,7 @@ supabase/migrations/20260820000100_cms.sql
 
 마이그레이션은 `categories`, `projects`, `project_images`, `hotspots`, `site_settings` 테이블, 원자적 저장 함수 `cms_replace`, 공개 이미지 버킷을 생성하고 현재 샘플 콘텐츠를 넣습니다.
 
-Vercel에서 Supabase 설정이 빠졌다면 저장과 공개 데이터 API는 실패하도록 닫혀 있어 임시 데이터가 저장된 것처럼 오인하지 않습니다.
+Netlify와 Vercel에서는 Supabase 연결이 빠지면 저장과 공개 데이터 API가 연결 오류를 반환합니다.
 
 ### 권장 영구 저장 구조
 
@@ -54,7 +63,7 @@ Vercel에서 Supabase 설정이 빠졌다면 저장과 공개 데이터 API는 �
 - Supabase Storage: 원본 이미지, 로고, 파비콘, OG 이미지
 - DB에는 이미지 바이너리 대신 Storage의 공개 URL과 파일 메타데이터만 저장
 - 프로젝트·이미지·핫스팟 순서는 각각 `sort_order` 정수 컬럼으로 관리
-- 관리자 계정은 DB가 아닌 Vercel 환경변수 `ADMIN_ID`, `ADMIN_PASSWORD`로만 관리
+- 관리자 계정은 배포 호스트의 환경 변수 `ADMIN_ID`, `ADMIN_PASSWORD`에서 관리
 - Supabase Service Role Key는 서버 Route Handler에서만 사용하고 `NEXT_PUBLIC_` 접두사를 사용하지 않음
 
 ### 관리자 전환 통계
@@ -65,7 +74,7 @@ Vercel에서 Supabase 설정이 빠졌다면 저장과 공개 데이터 API는 �
 
 직접 연결된 스마트스토어 상품 URL에 유입 태그가 설정되어 있지 않으면 `nt_source=roomview`, `nt_medium=website`, `nt_detail=<핫스팟 ID>`를 추가합니다. 실제 주문과 판매 성과는 스마트스토어 방문 리포트에서 확인합니다.
 
-이름·연락처·검색어·전체 방문 URL은 이벤트에 넣지 않습니다. 하루 5,000개, 세션당 120개까지 저장합니다. 최근 30일보다 오래된 기록은 다음 날 이후 첫 수집 시 정리합니다. Vercel Preview의 방문은 집계하지 않습니다. 별도 분석 서비스를 구독할 필요는 없으며, 운영 호스팅 요금제와 기존 저장소 사용량은 배포 전에 확인합니다.
+이름·연락처·검색어·전체 방문 URL은 이벤트에 넣지 않습니다. 하루 5,000개, 세션당 120개까지 저장합니다. 최근 30일보다 오래된 기록은 다음 날 이후 첫 수집 시 정리합니다. Netlify와 Vercel 미리보기의 방문은 집계하지 않습니다. 별도 분석 서비스를 구독할 필요는 없으며, 운영 호스팅 요금제와 기존 저장소 사용량은 배포 전에 확인합니다.
 
 ## 배포 전 체크리스트
 

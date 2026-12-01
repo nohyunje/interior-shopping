@@ -1,3 +1,3 @@
-import { NextResponse } from 'next/server';import { readDb } from '@/lib/store';
+import { NextResponse } from 'next/server';import { readDb,StorageUnavailableError } from '@/lib/store';
 export const dynamic='force-dynamic';
-export async function GET(){const db=await readDb();return NextResponse.json({categories:db.categories.sort((a,b)=>a.order-b.order),projects:db.projects.filter(p=>p.published),settings:{...db.settings,adminId:undefined,adminPasswordHash:undefined}},{headers:{'Cache-Control':'no-store'}})}
+export async function GET(){try{const db=await readDb();return NextResponse.json({categories:db.categories.sort((a,b)=>a.order-b.order),projects:db.projects.filter(p=>p.published),settings:{...db.settings,adminId:undefined,adminPasswordHash:undefined}},{headers:{'Cache-Control':'no-store'}})}catch(error){if(error instanceof StorageUnavailableError)return NextResponse.json({error:'storage_not_configured'},{status:503,headers:{'Cache-Control':'no-store'}});throw error}}

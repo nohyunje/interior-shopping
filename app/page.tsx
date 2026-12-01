@@ -14,8 +14,8 @@ function productImageUrl(hotspot:Hotspot){const image=hotspot as ProductImageHot
 function cropPosition(hotspot:Hotspot){const clamp=(value:number)=>Math.max(18,Math.min(82,Number.isFinite(value)?value:50));return`${clamp(hotspot.x)}% ${clamp(hotspot.y)}%`}
 function projectText(p:Project){return `${p.title} ${p.subtitle} ${p.eyebrow} ${p.images.map(i=>`${i.alt} ${i.hotspots.map(h=>`${h.name} ${h.brand} ${h.description}`).join(' ')}`).join(' ')}`.toLowerCase()}
 function projectMood(p:Project){const text=projectText(p),rules:[string,string[]][]=[['호텔',['호텔']],['빈티지',['빈티지','vintage']],['북유럽',['북유럽','scandinavian']],['화이트',['화이트','white']],['모던',['모던','modern','스테인리스']],['미니멀',['미니멀','minimal']],['우드',['우드','wood','월넛','오크','다이닝']],['내추럴',['내추럴','natural','초록','베란다']]];return rules.find(([,keys])=>keys.some(k=>text.includes(k)))?.[0]||'내추럴'}
-export default function Home(){const [data,setData]=useState<PublicData|null>(null);const [category,setCategory]=useState('all');const [query,setQuery]=useState('');const [selected,setSelected]=useState<Project|null>(null);const [mobile,setMobile]=useState(false);const [heroIndex,setHeroIndex]=useState(0);const touchStart=useRef<number|null>(null);
- useEffect(()=>{fetch('/api/public',{cache:'no-store'}).then(r=>r.json()).then(setData)},[]);
+export default function Home(){const [data,setData]=useState<PublicData|null>(null);const [loadError,setLoadError]=useState(false);const [category,setCategory]=useState('all');const [query,setQuery]=useState('');const [selected,setSelected]=useState<Project|null>(null);const [mobile,setMobile]=useState(false);const [heroIndex,setHeroIndex]=useState(0);const touchStart=useRef<number|null>(null);
+ useEffect(()=>{fetch('/api/public',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Room data unavailable');return r.json()}).then(setData).catch(()=>setLoadError(true))},[]);
  const isLive=data?.settings?.serviceStatus==='live';
  useEffect(()=>{if(isLive)trackRoomview({action:'visit'})},[isLive]);
  useEffect(()=>{if(selected)window.scrollTo({top:0,left:0,behavior:'auto'})},[selected]);
@@ -24,6 +24,7 @@ export default function Home(){const [data,setData]=useState<PublicData|null>(nu
  useEffect(()=>{if(heroSlides.length<2)return;const timer=window.setInterval(()=>setHeroIndex(index=>(index+1)%heroSlides.length),6500);return()=>window.clearInterval(timer)},[heroSlides.length]);
  useEffect(()=>{if(heroIndex>=heroSlides.length)setHeroIndex(0)},[heroIndex,heroSlides.length]);
  const filtered=useMemo(()=>data?.projects.filter(p=>(category==='all'||p.categoryId===category)&&(!query||projectText(p).includes(query.toLowerCase())))||[],[data,category,query]);
+ if(loadError)return <div className="loading" role="alert"><p>공간을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p></div>;
  if(!data)return <div className="loading"><span></span><p>공간을 준비하고 있습니다</p></div>;
  const heroTitle=data.settings.heroTitle==='마음에 드는 공간을 둘러보고'?'공간을 먼저 보고,\n가구를 발견하세요':data.settings.heroTitle;
  if(data.settings.serviceStatus==='maintenance')return <div className="status-screen"><Brand s={data.settings}/><div className="status-mark"><Wrench/></div><span>서비스 점검</span><h1>현재 사이트 점검 중입니다.</h1><p>더 나은 공간 경험을 위해 잠시 정비하고 있습니다.<br/>빠른 시일 내에 다시 찾아뵙겠습니다.</p></div>;
