@@ -31,7 +31,7 @@ SUPABASE_STORAGE_BUCKET=cms-assets
 
 1. Netlify 팀의 Usage & billing에서 **Free**를 확인합니다. 유료 체험과 업그레이드 없이 배포합니다.
 2. GitHub 저장소를 가져옵니다. 검토 브랜치로 시범 운영하는 동안 배포 브랜치는 `codex/roomview-conversion-stats`를 선택합니다. 빌드 설정은 `netlify.toml`을 사용합니다.
-3. 기존 룸뷰 Supabase 프로젝트의 연결 정보와 관리자 환경 변수를 Netlify 프로젝트의 환경 변수에 등록합니다. `SUPABASE_STORAGE_BUCKET`은 기존 버킷이 기본값인 `cms-assets`와 다를 때 지정합니다. `NEXT_PUBLIC_SITE_URL`을 지정할 경우 새 운영 주소를 사용합니다.
+3. 기존 룸뷰 Supabase 프로젝트의 연결 정보와 관리자 환경 변수를 Netlify 프로젝트의 환경 변수에 등록합니다. `SUPABASE_SERVICE_ROLE_KEY`에는 Netlify용 Supabase 서버 키(`sb_secret_…`)를 비밀 변수로 저장합니다. `SUPABASE_STORAGE_BUCKET`은 기존 버킷이 기본값인 `cms-assets`와 다를 때 지정합니다. `NEXT_PUBLIC_SITE_URL`을 지정할 경우 새 운영 주소를 사용합니다.
 4. 기존 Supabase 프로젝트에서 전환 통계 마이그레이션을 적용한 뒤 배포합니다. 새 주소에서 기존 공개 콘텐츠와 이미지, 관리자 로그인, 구매 링크 클릭 및 전환 통계를 확인합니다.
 
 두 서비스 모두 무료 플랜이면 추가 구독 없이 운영할 수 있습니다. Netlify Free의 월간 한도와 Supabase Free의 전송량·저장량은 각각 집계됩니다.

@@ -19,9 +19,17 @@ function config(){
  return {url,key};
 }
 
+function serverRequestHeaders(key: string, initial?: HeadersInit) {
+ const headers = new Headers(initial);
+ headers.set('apikey', key);
+ if (key.startsWith('sb_secret_')) headers.delete('Authorization');
+ else headers.set('Authorization', `Bearer ${key}`);
+ return headers;
+}
+
 async function request<T>(path:string,init:RequestInit={}){
  const {url,key}=config();
- const headers=new Headers(init.headers);headers.set('apikey',key);headers.set('Authorization',`Bearer ${key}`);
+ const headers=serverRequestHeaders(key,init.headers);
  const response=await fetch(`${url}${path}`,{...init,headers,cache:'no-store'});
  if(!response.ok)throw new Error(`Supabase request failed (${response.status}): ${await response.text()}`);
  if(response.status===204)return undefined as T;
@@ -76,7 +84,8 @@ export async function uploadSupabaseAsset(file:File){
  const {url,key}=config();
  const extension=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
  const objectPath=`${new Date().toISOString().slice(0,10)}/${randomUUID()}.${extension}`;
- const response=await fetch(`${url}/storage/v1/object/${storageBucket()}/${objectPath}`,{method:'POST',headers:{apikey:key,Authorization:`Bearer ${key}`,'Content-Type':file.type,'Cache-Control':'31536000','x-upsert':'false'},body:Buffer.from(await file.arrayBuffer())});
+ const headers=serverRequestHeaders(key,{'Content-Type':file.type,'Cache-Control':'31536000','x-upsert':'false'});
+ const response=await fetch(`${url}/storage/v1/object/${storageBucket()}/${objectPath}`,{method:'POST',headers,body:Buffer.from(await file.arrayBuffer())});
  if(!response.ok)throw new Error(`Supabase upload failed (${response.status}): ${await response.text()}`);
  return `${url}/storage/v1/object/public/${storageBucket()}/${objectPath}`;
 }
