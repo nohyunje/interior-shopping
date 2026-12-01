@@ -4,7 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "24"
-  PNPM_FLAGS = "--frozen-lockfile"
+  PNPM_FLAGS = "--frozen-lockfile --shamefully-hoist"
 
 [context.deploy-preview.environment]
   NEXT_PUBLIC_ROOMVIEW_PREVIEW = "1"
