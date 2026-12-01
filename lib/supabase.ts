@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import type { Database } from './types';
+import type { AnalyticsEvent, AnalyticsReport } from './analytics';
 
 const projectUrl=()=>process.env.SUPABASE_URL?.replace(/\/$/,'');
 const serviceKey=()=>process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -23,6 +24,22 @@ async function request<T>(path:string,init:RequestInit={}){
 }
 
 type CategoryRow={id:string;name:string;sort_order:number};
+
+export function recordAnalyticsEvent(event: AnalyticsEvent) {
+  return request<'stored' | 'duplicate' | 'limited'>('/rest/v1/rpc/roomview_record_event', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_event: event }),
+  });
+}
+
+export function readAnalyticsReport(days: number) {
+  return request<AnalyticsReport>('/rest/v1/rpc/roomview_analytics_report', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_days: days }),
+  });
+}
 type ProjectRow={id:string;title:string;subtitle:string;category_id:string;eyebrow:string;video_url:string;published:boolean;created_at:string};
 type ImageRow={id:string;project_id:string;url:string;alt:string;sort_order:number};
 type HotspotRow={id:string;image_id:string;x:number;y:number;size:number;color:string;name:string;brand:string;price:string;description:string;purchase_url:string};

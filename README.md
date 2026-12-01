@@ -57,6 +57,16 @@ Vercel에서 Supabase 설정이 빠졌다면 저장과 공개 데이터 API는 �
 - 관리자 계정은 DB가 아닌 Vercel 환경변수 `ADMIN_ID`, `ADMIN_PASSWORD`로만 관리
 - Supabase Service Role Key는 서버 Route Handler에서만 사용하고 `NEXT_PUBLIC_` 접두사를 사용하지 않음
 
+### 관리자 전환 통계
+
+기존 Supabase 프로젝트의 SQL Editor에서 `supabase/migrations/20261201000100_roomview_analytics.sql`을 한 번 실행합니다. 기존 CMS 마이그레이션은 다시 실행할 필요가 없습니다. 기존 서버용 Supabase 환경 변수를 사용합니다.
+
+관리자로 로그인해 **전환 통계**를 열면 한국 시간 기준 최근 7일·30일의 방문 세션, 공간 열기, 상품 팝업 열기, 구매 링크 클릭을 볼 수 있습니다. 일반 상품 목록에서 구매 링크로 바로 이동하는 경우도 집계합니다. 외부 캠페인에서 룸뷰로 들어오는 링크에는 `utm_source=youtube&utm_campaign=moa-video-01`처럼 채널과 캠페인 코드를 붙일 수 있습니다. 최근 방문 흐름은 브라우저 탭에서 생성한 세션을 기준으로 표시합니다.
+
+직접 연결된 스마트스토어 상품 URL에 유입 태그가 설정되어 있지 않으면 `nt_source=roomview`, `nt_medium=website`, `nt_detail=<핫스팟 ID>`를 추가합니다. 실제 주문과 판매 성과는 스마트스토어 방문 리포트에서 확인합니다.
+
+이름·연락처·검색어·전체 방문 URL은 이벤트에 넣지 않습니다. 하루 5,000개, 세션당 120개까지 저장합니다. 최근 30일보다 오래된 기록은 다음 날 이후 첫 수집 시 정리합니다. Vercel Preview의 방문은 집계하지 않습니다. 별도 분석 서비스를 구독할 필요는 없으며, 운영 호스팅 요금제와 기존 저장소 사용량은 배포 전에 확인합니다.
+
 ## 배포 전 체크리스트
 
 - [x] Next.js App Router 프로덕션 빌드 통과
