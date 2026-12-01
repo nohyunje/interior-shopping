@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import type { Database } from './types';
+import type { AnalyticsEvent, AnalyticsReport } from './analytics';
 
 const projectUrl=()=>process.env.SUPABASE_URL?.replace(/\/$/,'');
 const serviceKey=()=>process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -7,15 +8,28 @@ export const storageBucket=()=>process.env.SUPABASE_STORAGE_BUCKET||'cms-assets'
 
 export function hasSupabaseConfig(){return Boolean(projectUrl()&&serviceKey())}
 
+export function requiresPersistentCmsStorage() {
+  return process.env.VERCEL === '1' || process.env.NETLIFY === 'true' ||
+    Boolean(process.env.SITE_ID && process.env.SITE_NAME && process.env.URL);
+}
+
 function config(){
  const url=projectUrl(),key=serviceKey();
  if(!url||!key)throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.');
  return {url,key};
 }
 
+function serverRequestHeaders(key: string, initial?: HeadersInit) {
+ const headers = new Headers(initial);
+ headers.set('apikey', key);
+ if (key.startsWith('sb_secret_')) headers.delete('Authorization');
+ else headers.set('Authorization', `Bearer ${key}`);
+ return headers;
+}
+
 async function request<T>(path:string,init:RequestInit={}){
  const {url,key}=config();
- const headers=new Headers(init.headers);headers.set('apikey',key);headers.set('Authorization',`Bearer ${key}`);
+ const headers=serverRequestHeaders(key,init.headers);
  const response=await fetch(`${url}${path}`,{...init,headers,cache:'no-store'});
  if(!response.ok)throw new Error(`Supabase request failed (${response.status}): ${await response.text()}`);
  if(response.status===204)return undefined as T;
@@ -23,6 +37,22 @@ async function request<T>(path:string,init:RequestInit={}){
 }
 
 type CategoryRow={id:string;name:string;sort_order:number};
+
+export function recordAnalyticsEvent(event: AnalyticsEvent) {
+  return request<'stored' | 'duplicate' | 'limited'>('/rest/v1/rpc/roomview_record_event', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_event: event }),
+  });
+}
+
+export function readAnalyticsReport(days: number) {
+  return request<AnalyticsReport>('/rest/v1/rpc/roomview_analytics_report', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_days: days }),
+  });
+}
 type ProjectRow={id:string;title:string;subtitle:string;category_id:string;eyebrow:string;video_url:string;published:boolean;created_at:string};
 type ImageRow={id:string;project_id:string;url:string;alt:string;sort_order:number};
 type HotspotRow={id:string;image_id:string;x:number;y:number;size:number;color:string;name:string;brand:string;price:string;description:string;purchase_url:string};
@@ -54,7 +84,8 @@ export async function uploadSupabaseAsset(file:File){
  const {url,key}=config();
  const extension=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
  const objectPath=`${new Date().toISOString().slice(0,10)}/${randomUUID()}.${extension}`;
- const response=await fetch(`${url}/storage/v1/object/${storageBucket()}/${objectPath}`,{method:'POST',headers:{apikey:key,Authorization:`Bearer ${key}`,'Content-Type':file.type,'Cache-Control':'31536000','x-upsert':'false'},body:Buffer.from(await file.arrayBuffer())});
+ const headers=serverRequestHeaders(key,{'Content-Type':file.type,'Cache-Control':'31536000','x-upsert':'false'});
+ const response=await fetch(`${url}/storage/v1/object/${storageBucket()}/${objectPath}`,{method:'POST',headers,body:Buffer.from(await file.arrayBuffer())});
  if(!response.ok)throw new Error(`Supabase upload failed (${response.status}): ${await response.text()}`);
  return `${url}/storage/v1/object/public/${storageBucket()}/${objectPath}`;
 }

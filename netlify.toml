@@ -1,0 +1,15 @@
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  PNPM_FLAGS = "--frozen-lockfile --shamefully-hoist"
+  # The documented login name matches ordinary source text. Keep scanning actual secrets.
+  SECRETS_SCAN_OMIT_KEYS = "ADMIN_ID"
+
+[context.deploy-preview.environment]
+  NEXT_PUBLIC_ROOMVIEW_PREVIEW = "1"
+
+[context.branch-deploy.environment]
+  NEXT_PUBLIC_ROOMVIEW_PREVIEW = "1"

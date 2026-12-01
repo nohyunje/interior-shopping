@@ -1,2 +1,4 @@
 allowBuilds:
   sharp: true
+  # The resolver uses the platform binding already included in the lockfile.
+  unrs-resolver: false
