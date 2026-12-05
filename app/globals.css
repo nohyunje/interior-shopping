@@ -145,3 +145,12 @@ body{font-family:Pretendard,'Noto Sans KR',sans-serif;background:var(--ivory);co
  .property label,.property input,.property textarea{min-width:0}
  .property input,.property textarea{width:100%}
 }
+
+/* Project create: folder import */
+.create-upload.dragging{border-color:#a36b4e;background:#fbf6f2}
+.create-upload-buttons{display:flex;gap:8px;margin-top:8px}
+.create-upload-buttons label{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #d9d8d3;background:white;font-size:12px;color:#333;cursor:pointer}
+.create-upload-buttons label:hover{border-color:#6d806d}
+.create-upload-buttons svg{width:14px;height:14px}
+.create-skipped{margin-top:8px;font-size:11px;color:#a36b4e}
+.project-image-name{display:block;margin-top:6px;font-size:11px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
