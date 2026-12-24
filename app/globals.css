@@ -173,3 +173,12 @@ body{font-family:Pretendard,'Noto Sans KR',sans-serif;background:var(--ivory);co
 .property label,.property input,.property textarea{min-width:0}
 .property input,.property textarea{width:100%}
 @media(max-width:600px){.price-now em{font-size:24px}.price-tag .price-now strong{font-size:20px}}
+.price-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.price-facts>span{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:700;line-height:1.3}
+.price-facts svg{width:13px;height:13px}
+.price-facts .fact-time{background:#c8372d;color:white}
+.price-facts .fact-stock{background:#fbe9e7;color:#a92c23}
+.price-facts .fact-ship{background:#e9eee6;color:#46523f}
+.property select{width:100%;min-width:0;border:1px solid #ddd;background:white;padding:10px;outline:0;font-size:11px}
+.offer-clear{margin-top:6px;padding:5px 9px;border:1px solid #ddd;background:white;font-size:11px}
+.price-preview>p{margin:8px 0 0;font-size:12px;color:#a92c23}
