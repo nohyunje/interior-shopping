@@ -3,7 +3,7 @@
 const PART = ' | ';
 const EVENT = '이벤트', END = '종료 ';
 
-export const EVENT_LABEL = '이벤트'; // Shown when the label is left empty.
+export const EVENT_LABEL = '할인'; // Shown when the label is left empty.
 
 export type EventMark = {
   tag: string;
