@@ -77,8 +77,20 @@ export function offerView(raw: string, now: number): OfferView {
   return { ...view, price: won(after), list: won(before), percent: Math.floor((before - after) * 100 / before) };
 }
 
-export function timeLeft(ms: number): string {
-  const total = Math.ceil(ms / 1000), two = (value: number) => String(value).padStart(2, '0');
-  const days = Math.floor(total / 86400);
-  return `${days ? `${days}일 ` : ''}${two(Math.floor(total / 3600) % 24)}:${two(Math.floor(total / 60) % 60)}:${two(total % 60)}`;
+export type Deadline = { level: 'calm' | 'soon' | 'urgent'; text: string; clock: string };
+
+// Quiet while there is plenty of time, a countdown in the last three days, a ticking clock in the last day.
+export function deadline(msLeft: number, now: number): Deadline {
+  const total = Math.ceil(msLeft / 1000), hours = Math.floor(total / 3600);
+  if (hours < 24) {
+    const two = (value: number) => String(value).padStart(2, '0');
+    return { level: 'urgent', text: '곧 끝나요', clock: `${two(hours)}:${two(Math.floor(total / 60) % 60)}:${two(total % 60)}` };
+  }
+  if (hours < 72) {
+    const rest = hours % 24;
+    return { level: 'soon', text: `${Math.floor(hours / 24)}일${rest ? ` ${rest}시간` : ''} 뒤 할인이 끝나요`, clock: '' };
+  }
+  // A midnight deadline belongs to the day before it.
+  const day = new Date(now + msLeft - 1 + 9 * 3600e3);
+  return { level: 'calm', text: `${day.getUTCMonth() + 1}월 ${day.getUTCDate()}일까지 할인`, clock: '' };
 }
