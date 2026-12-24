@@ -1,5 +1,6 @@
 'use client';
 
+import EventTag from '../event-tag';
 import { activeEvent, EVENT_LABEL, joinEvent, splitEvent } from '@/lib/event';
 import type { EventMark } from '@/lib/event';
 
@@ -22,7 +23,7 @@ export default function EventFields({ value, change }: { value: string; change: 
         <input type="datetime-local" value={mark.endsAt} onChange={e => patch({ endsAt: e.target.value })} />
       </label>
       <p role="status">{ended ? '종료 시간이 지나 손님 화면에는 표시되지 않습니다.'
-        : <>손님 화면 <span className="event-mark">{mark.label.trim() || EVENT_LABEL}</span></>}</p>
+        : <>손님 화면 <EventTag label={mark.label.trim() || EVENT_LABEL} /></>}</p>
     </div>}
   </div>;
 }
