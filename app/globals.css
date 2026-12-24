@@ -161,27 +161,58 @@ body{font-family:Pretendard,'Noto Sans KR',sans-serif;background:var(--ivory);co
 .create-errors{margin-top:12px;padding:14px 16px;border:1px solid #d9a58d;background:#fbf6f2;font-size:13px;line-height:1.6;color:#7a3f22}
 .create-errors ul{margin:6px 0 0;padding-left:18px}
 
-/* Prices: struck-through list price, large discount rate and sale price */
-.price-tag{display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
-.price-tag s{font-size:14px;color:#77756f}
-.price-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;line-height:1.2;letter-spacing:-.02em}
-.price-now em{font-style:normal;font-size:26px;font-weight:800;color:#a5402c}
-.price-tag .price-now strong{font-size:22px;font-weight:800;color:var(--charcoal)}
-.price-preview{margin-top:12px;padding:12px 14px;background:#faf9f6;border:1px solid #eee}
-.price-preview>small{display:block;margin-bottom:6px;font-size:11px;color:#77756f}
+/* Prices and offers. ".offer-card" sits on the dark product popup, ".offer-row" on the ivory product list. */
+.price-tag{--offer:#a5402c;--ink:#2c2c2c;--soft:#5f605b;display:flex;flex-direction:column;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.35}
+.price-tag.offer-card{--offer:#f58d76;--ink:#fff;--soft:#d6d3cb}
+.price-tag svg{flex:none;width:16px;height:16px}
+.price-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 9px;white-space:nowrap}
+.price-now .price-list{flex-basis:100%;font-size:15px;color:var(--soft)}
+.price-now .price-list s{font-weight:600;color:var(--ink);text-decoration-thickness:1px;text-decoration-color:var(--offer)}
+.price-now em{font-style:normal;font-size:24px;font-weight:700;color:var(--offer)}
+.price-tag .price-now strong{font-size:22px;font-weight:700;letter-spacing:-.03em}
+.price-saved,.price-shipping,.price-row-time,.panel-label{display:flex;align-items:center;gap:6px}
+.price-saved{margin-top:5px;font-size:14px;font-weight:600;color:var(--offer)}
+.price-shipping{margin-top:8px;font-size:14px;color:var(--soft)}
+.price-row-time{margin-top:5px;font-size:14px;font-weight:600;color:var(--offer)}
+.price-row-facts{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:5px;white-space:nowrap;font-size:14px;color:var(--soft)}
+.price-row-facts .few{font-weight:700;color:var(--offer)}
+@media(max-width:600px){.offer-row .price-now em,.price-tag.offer-row .price-now strong{font-size:20px}}
+.price-tag.offer-card .price-list{font-size:16px}
+.price-tag.offer-card .price-list s{font-size:19px}
+.price-tag.offer-card .price-now em,.price-tag.offer-card .price-now strong{font-size:29px}
+.price-tag.offer-card .price-shipping{margin-top:14px}
+.price-panel{display:block;margin-top:16px;padding:14px 16px;border-radius:12px;background:#f8efe9;color:#963d2a}
+.panel-label{font-size:14px;font-weight:600}
+.panel-clock{display:flex;justify-content:space-between;margin-top:8px;text-align:center}
+.panel-clock>span{min-width:40px;font-size:13px}
+.panel-clock .clock-number{display:block;font-size:28px;font-weight:700;line-height:1.2}
+.panel-clock i{font-style:normal;font-size:22px;line-height:32px}
+.panel-clock.last-day{justify-content:space-around}
+.panel-clock.last-day .clock-number{font-size:34px}
+.panel-clock.last-day i{line-height:39px}
+.panel-stock{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.panel-clock+.panel-stock{margin-top:12px;padding-top:11px;border-top:1px solid #e3cfc5}
+.price-tag .panel-stock strong{font-size:16px;font-weight:600}
+.price-tag .panel-stock.few strong{font-size:23px;font-weight:700}
+.panel-stock.sold-out{color:#5f605b}
+.price-preview{margin-top:12px;padding:16px;border-radius:12px;background:#333332}
+.price-preview>small{display:block;margin-bottom:8px;font-size:12px;color:#d6d3cb}
+.price-preview>p{margin:8px 0 0;font-size:12px;color:#f5a391}
 .property .form-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 .property label,.property input,.property textarea{min-width:0}
 .property input,.property textarea{width:100%}
-@media(max-width:600px){.price-now em{font-size:24px}.price-tag .price-now strong{font-size:20px}}
-.price-facts{margin-top:5px;font-size:13px;color:#5f605b}
-.price-end{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:13px;color:#5f605b}
-.price-end.soon{font-weight:700;color:#a5402c}
-.price-end.urgent{padding:9px 12px;border-radius:10px;background:#fbeeea;font-weight:700;color:#a5402c}
-.price-end b,.product-pop .price-end b,.product-list .price-end b{margin:0;padding:0;font-size:20px;font-weight:800;line-height:1.2;letter-spacing:.01em;color:#b3301f}
 .property select{width:100%;min-width:0;border:1px solid #ddd;background:white;padding:10px;outline:0;font-size:11px}
 .offer-clear{margin-top:6px;padding:5px 9px;border:1px solid #ddd;background:white;font-size:11px}
-.price-preview>p{margin:8px 0 0;font-size:12px;color:#a92c23}
 
+/* Dark product popup */
+.product-pop.product-pop-portal{width:330px;background:#333332;color:#fff;border-color:#4a4a48}
+.product-pop-portal .pop-x{background:transparent;color:#fff}
+.product-pop-portal>small{font-size:13px;letter-spacing:0;color:#d6d3cb}
+.product-pop-portal>b{margin:3px 0 10px;padding-right:32px;font-size:19px;line-height:1.35}
+.product-pop-portal>p{margin:-4px 0 12px;font-size:13px;line-height:1.55;color:#d6d3cb}
+.product-pop-portal>a{min-height:48px;align-items:center;border:1px solid #f1efe9;background:#292928;color:#fff;font-size:15px;font-weight:600}
+.product-pop-portal>a:hover{background:#f6f3ec;color:#24261f}
+@media(max-width:600px){.product-pop.product-pop-portal{width:auto}}
 /* Project create: stacked photos and main image choice */
 .photo-picker{margin-top:14px}
 .photo-picker>p{margin:0 0 10px;font-size:13px;color:#55534d}

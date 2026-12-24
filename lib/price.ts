@@ -50,7 +50,7 @@ function amount(value: string) {
 const won = (value: number) => `${value.toLocaleString('ko-KR')}원`;
 
 export type OfferView = {
-  price: string; list: string; percent: number;
+  price: string; list: string; saved: string; percent: number;
   msLeft: number | null; // null without a running deadline
   ended: boolean;
   stock: number | null;
@@ -63,7 +63,7 @@ export function offerView(raw: string, now: number): OfferView {
   const ended = end <= now;
   const fee = amount(offer.fee);
   const view: OfferView = {
-    price: offer.sale.trim() || offer.list.trim(), list: '', percent: 0,
+    price: offer.sale.trim() || offer.list.trim(), list: '', saved: '', percent: 0,
     msLeft: end > now ? end - now : null, ended,
     stock: offer.stock && !ended ? Number(offer.stock) : null,
     shipping: offer.shipping === 'free' || (offer.shipping === 'fee' && fee === 0) ? '무료배송'
@@ -74,23 +74,19 @@ export function offerView(raw: string, now: number): OfferView {
   // Once the deadline passes the discount is over, so only the regular price is shown.
   if (ended) return { ...view, price: won(before) };
   // Rounded down so the page never claims a bigger discount than the real one.
-  return { ...view, price: won(after), list: won(before), percent: Math.floor((before - after) * 100 / before) };
+  return { ...view, price: won(after), list: won(before), saved: won(before - after), percent: Math.floor((before - after) * 100 / before) };
 }
 
-export type Deadline = { level: 'calm' | 'soon' | 'urgent'; text: string; clock: string };
+export type TimePart = { value: string; unit: string };
 
-// Quiet while there is plenty of time, a countdown in the last three days, a ticking clock in the last day.
-export function deadline(msLeft: number, now: number): Deadline {
-  const total = Math.ceil(msLeft / 1000), hours = Math.floor(total / 3600);
-  if (hours < 24) {
-    const two = (value: number) => String(value).padStart(2, '0');
-    return { level: 'urgent', text: '곧 끝나요', clock: `${two(hours)}:${two(Math.floor(total / 60) % 60)}:${two(total % 60)}` };
-  }
-  if (hours < 72) {
-    const rest = hours % 24;
-    return { level: 'soon', text: `${Math.floor(hours / 24)}일${rest ? ` ${rest}시간` : ''} 뒤 할인이 끝나요`, clock: '' };
-  }
-  // A midnight deadline belongs to the day before it.
-  const day = new Date(now + msLeft - 1 + 9 * 3600e3);
-  return { level: 'calm', text: `${day.getUTCMonth() + 1}월 ${day.getUTCDate()}일까지 할인`, clock: '' };
+// Days are left out on the last day, so the hours become the first thing to read.
+export function timeParts(ms: number): TimePart[] {
+  const total = Math.ceil(ms / 1000), two = (value: number) => String(value).padStart(2, '0');
+  const days = Math.floor(total / 86400);
+  return [
+    ...(days ? [{ value: two(days), unit: '일' }] : []),
+    { value: two(Math.floor(total / 3600) % 24), unit: '시간' },
+    { value: two(Math.floor(total / 60) % 60), unit: '분' },
+    { value: two(total % 60), unit: '초' },
+  ];
 }

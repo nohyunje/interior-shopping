@@ -26,7 +26,7 @@ export default function OfferFields({ value, change }: { value: string; change: 
     </div>
     <div className="price-preview">
       <small>손님 화면</small>
-      <PriceTag value={value} />
+      <PriceTag value={value} variant="card" />
       {ended && <p>마감 시간이 지나 할인과 수량 표시를 내렸습니다.</p>}
     </div>
   </>;
